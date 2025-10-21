@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Marcos & Rhayssa — Nosso Site</title>
+  <style>
+    :root{--bg:#fff6f8;--accent:#ff6b9a;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:linear-gradient(180deg,#fff 0%,#fff6f8 100%); color:#222}
+    header{padding:28px 20px;text-align:center}
+    h1{margin:0;font-size:clamp(22px,3.5vw,40px);letter-spacing:0.6px}
+    .subtitle{color:var(--muted);margin-top:6px}
+    .container{max-width:980px;margin:24px auto;padding:20px}
+    .counter{display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:18px}
+    .pill{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,0.06);text-align:center}
+    .pill strong{display:block;font-size:18px}
+    .carousel{position:relative;background:transparent;border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:center}
+    .viewport{width:100%;max-width:720px;height:420px;overflow:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg, rgba(255,255,255,0.7), rgba(255,255,255,0.9));box-shadow:0 12px 30px rgba(0,0,0,0.07)}
+    .slides{display:flex;transition:transform 500ms ease}
+    .slide{min-width:100%;padding:18px;display:flex;flex-direction:column;align-items:center}
+    .slide img{max-width:100%;height:300px;object-fit:cover;border-radius:10px}
+    .desc{margin-top:10px;width:100%;text-align:center}
+    .controls{margin-top:12px;display:flex;gap:8px}
+    button{cursor:pointer;border:0;background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;font-weight:600}
+    .small{background:#fff;border:1px solid #eee;color:var(--muted);padding:8px 10px}
+    .fixed-msg{margin-top:18px;text-align:center;padding:12px;border-radius:8px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,0.04)}
+    .meta{display:flex;gap:14px;justify-content:center;margin-top:12px}
+    .meta div{background:#fff;padding:10px 12px;border-radius:8px}
+    .edit-area{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .file-input{display:none}
+    .topbar{display:flex;justify-content:space-between;align-items:center}
+    .login-btn{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:8px 12px;border-radius:12px}
+    footer{margin-top:24px;text-align:center;color:var(--muted);font-size:14px;padding-bottom:40px}
+    @media (max-width:700px){.viewport{height:260px}.container{padding:12px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar container">
+      <div>
+        <h1>Marcos & Rhayssa</h1>
+        <div class="subtitle">Nossa história — desde 17 de dezembro de 2024</div>
+      </div>
+      <div>
+        <button id="loginBtn" class="login-btn">Entrar / Editar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="counter" aria-hidden>
+      <div class="pill">
+        <small>Dias juntos</small>
+        <strong id="days">0</strong>
+      </div>
+      <div class="pill">
+        <small>Meses juntos</small>
+        <strong id="months">0</strong>
+      </div>
+      <div class="pill">
+        <small>Anos juntos</small>
+        <strong id="years">0</strong>
+      </div>
+    </div>
+
+    <section class="carousel">
+      <div class="viewport" id="viewport">
+        <div class="slides" id="slides"></div>
+      </div>
+
+      <div class="controls">
+        <button id="prev">◀</button>
+        <button id="next">▶</button>
+        <button id="addPhoto" class="small">+ Adicionar foto</button>
+        <input id="file" class="file-input" type="file" accept="image/*">
+      </div>
+
+      <div class="meta">
+        <div>Idade Marcos: <span id="ageA">—</span></div>
+        <div>Idade Rhayssa: <span id="ageB">—</span></div>
+      </div>
+
+      <div class="fixed-msg">"Lembro de todos os dias em que ficávamos camperando nas partidas de Free Fire e conversando. Para outras pessoas, isso pode não parecer tão divertido, mas, para mim, o que mais importava era estar ali com você. Sempre gostei – e sempre vou gostar – de conversar com você, porque isso é muito especial para mim. Espero que isso nunca acabe. Talvez um dia a gente pare de jogar, mas eu sempre vou querer ter um momento só nosso para conversarmos um pouco, porque isso é muito especial para mim."</div>
+
+      <div class="edit-area" style="display:none;" id="editor">
+        <input id="titleInput" placeholder="Título/legenda" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd">
+        <button id="saveDesc" class="small">Salvar</button>
+      </div>
+
+    </section>
+
+    <footer>
+      Configurações: <span id="syncStatus">Sincronizando via Firebase</span>
+    </footer>
+  </main>
+
+  <div id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.35)">
+    <div style="background:#fff;padding:20px;border-radius:12px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <h3>Entrar para editar</h3>
+      <p style="color:var(--muted)">Use a senha compartilhada (padrão: <em>amoresenha</em>)</p>
+      <input id="pass" type="password" placeholder="Senha compartilhada" style="width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #ddd">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button id="closeModal" class="small">Cancelar</button>
+        <button id="doLogin">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getDatabase, ref, set, get, child, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAs_0e6g_Xz9Cac2fcEtU9fgmXQQ7AzYLU",
+  authDomain: "marcos-e-rhayssa.firebaseapp.com",
+  databaseURL: "https://marcos-e-rhayssa-default-rtdb.firebaseio.com",
+  projectId: "marcos-e-rhayssa",
+  storageBucket: "marcos-e-rhayssa.firebasestorage.app",
+  messagingSenderId: "475937522411",
+  appId: "1:475937522411:web:503fcfaad47eff5f17b4ae"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const dbRef = ref(db, 'siteCasal');
+
+let isEditor = false;
+let currentIndex = 0;
+let store = { photos: [], password: 'amoresenha', birthdays: { a: null, b: null } };
+
+function placeholderDataURL(n){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><rect width='100%' height='100%' fill='#fde8ef'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='#ff6b9a'>Foto ${n}</text></svg>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+
+function saveRemote(){ set(dbRef, store); }
+
+onValue(dbRef, snap => {
+  const data = snap.val();
+  if(data){ store = data; renderSlides(); updateCounters(); }
+});
+
+function renderSlides(){
+  const slides = document.getElementById('slides');
+  slides.innerHTML = '';
+  (store.photos||[]).forEach((p, i)=>{
+    const div=document.createElement('div');div.className='slide';
+    const img=document.createElement('img');img.src=p.image||placeholderDataURL(i+1);img.alt=p.title||'';
+    const desc=document.createElement('div');desc.className='desc';desc.textContent=p.title||'';
+    div.appendChild(img);div.appendChild(desc);slides.appendChild(div);
+  });
+  updateViewport();
+}
+
+function updateViewport(){
+  document.getElementById('slides').style.transform=`translateX(-${currentIndex*100}%)`;
+}
+
+function next(){currentIndex=(currentIndex+1)%store.photos.length;updateViewport();}
+function prev(){currentIndex=(currentIndex>0?currentIndex-1:store.photos.length-1);updateViewport();}
+
+function openEditor(){ if(!isEditor) return alert('Entre primeiro.'); document.getElementById('editor').style.display='flex'; document.getElementById('titleInput').value=store.photos[currentIndex]?.title||''; }
+function saveDesc(){ store.photos[currentIndex].title=document.getElementById('titleInput').value; saveRemote(); renderSlides(); alert('Legenda salva!'); }
+
+function handleFile(file){ const r=new FileReader();r.onload=()=>{store.photos[currentIndex].image=r.result;saveRemote();renderSlides();};r.readAsDataURL(file); }
+
+function doLogin(){const pass=document.getElementById('pass').value;if(pass===(store.password||'amoresenha')){isEditor=true;document.getElementById('modal').style.display='none';document.getElementById('loginBtn').textContent='Sair (editar)';alert('Logado como editor.');}else alert('Senha incorreta.');}
+function doLogout(){isEditor=false;document.getElementById('loginBtn').textContent='Entrar / Editar';document.getElementById('editor').style.display='none';}
+
+function daysMonthsYears(from,to){const ms=24*60*60*1000;const d=Math.floor((to-from)/ms);const y=Math.floor(d/365);const m=Math.floor(d/30);return{days:d,months:m,years:y};}
+function calcAge(dob){if(!dob)return'—';const b=new Date(dob);const t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<b.setFullYear(t.getFullYear()))a--;return a;}
+
+function updateCounters(){const s=new Date('2024-12-17');const now=new Date();const dm=daysMonthsYears(s,now);document.getElementById('days').textContent=dm.days;document.getElementById('months').textContent=dm.months;document.getElementById('years').textContent=dm.years;document.getElementById('ageA').textContent=calcAge(store.birthdays.a);document.getElementById('ageB').textContent=calcAge(store.birthdays.b);}
+
+function init(){document.getElementById('prev').onclick=prev;document.getElementById('next').onclick=next;document.getElementById('addPhoto').onclick=()=>{if(!isEditor)return alert('Entre primeiro');document.getElementById('file').click();};document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(f)handleFile(f);};document.getElementById('loginBtn').onclick=()=>{if(isEditor){if(confirm('Sair?'))doLogout();}else document.getElementById('modal').style.display='flex';};document.getElementById('closeModal').onclick=()=>document.getElementById('modal').style.display='none';document.getElementById('doLogin').onclick=doLogin;document.getElementById('saveDesc').onclick=saveDesc;document.getElementById('slides').onclick=openEditor;renderSlides();updateCounters();setInterval(updateCounters,60000);}
+
+init();
+</script>
+</body>
+</html>
